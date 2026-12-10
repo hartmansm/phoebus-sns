@@ -81,10 +81,15 @@ rm -f *.zip
 # Create Javadoc
 ( cd app/display/editor;  ant -f javadoc.xml clean all )
 
-# Create documentation
-# Relies in pixi, https://pixi.sh/latest/
-( cd docs; pixi run clean )
-( cd docs; pixi run build )
+# Create documentation if we have pixi
+# Relies on pixi, https://pixi.sh/latest/
+if command -v pixi /dev/null 2>&1; then
+    ( cd docs; pixi run clean )
+    ( cd docs; pixi run build )
+else
+    echo "## No pixi found. Documentation not created"
+fi
+
 # The following 'ant clean' steps will remove the javadoc,
 # but we now have it copied into the documentation, so no problem.
 
@@ -201,12 +206,6 @@ zip -qr phoebus-target-linux.zip ../phoebus/dependencies/phoebus-target/target/l
 # Show command-line options, basic test that it 'runs'
 java -jar product-sns/target/product-sns-*-SNAPSHOT.jar -help
 
-# alarm logger only builds with maven, so use this one
-( cd ../phoebus/services/alarm-logger/;
-  ./alarm-logger.sh -help;
-)
-mv ../phoebus/services/alarm-logger/target/service-alarm-logger-*.zip alarm-logger.zip
-
 # Build with ant (online help, dist)
 ant clean dist
 java -jar product-sns/target/product-sns-*.jar -help
@@ -246,7 +245,7 @@ zip -d product-sns-[0-9].[0-9].[0-9]*-mac-aarch64.zip '*app-alarm-logging-ui-*'
 echo Show command line options
 ( cd ../phoebus/phoebus-product; ./phoebus.sh -help )
 ( cd ../phoebus/services/alarm-server; ./alarm-server.sh -help )
-#( cd ../phoebus/services/alarm-logger; ./alarm-logger.sh -help )
+( cd ../phoebus/services/alarm-logger; ./alarm-logger.sh -help )
 ( cd ../phoebus/services/scan-server; ./scan-server.sh -help )
 ( cd ../phoebus/services/archive-engine; sh archive-engine.sh -help )
 
@@ -262,7 +261,7 @@ mv product-sns-[0-9].[0-9].[0-9]*-mac.zip                         product-sns-ma
 mv product-sns-[0-9].[0-9].[0-9]*-mac-aarch64.zip                 product-sns-mac-aarch64.zip
 mv ../phoebus/services/scan-server/target/scan-server-*.zip       scan-server.zip
 mv ../phoebus/services/alarm-server/target/alarm-server-*.zip     alarm-server.zip
-#mv ../phoebus/services/alarm-logger/target/alarm-logger-*.zip     alarm-logger.zip
+mv ../phoebus/services/alarm-logger/target/alarm-logger-*.zip     alarm-logger.zip
 mv ../phoebus/services/archive-engine/target/archive-engine-*.zip archive-engine.zip
 
 
